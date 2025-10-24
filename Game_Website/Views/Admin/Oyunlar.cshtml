@@ -1,0 +1,84 @@
+﻿
+@{
+    ViewBag.Title = "Oyunlar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Oyunlar</h2>
+
+<a class="btn btn-info mb-3" href="@Url.Action("Index", "Admin")">Admin Paneline Dön</a>
+
+<!-- Yeni Oyun Ekle butonu -->
+<a class="btn btn-primary mb-3" href="@Url.Action("OyunEkle", "Admin")">Yeni Oyun Ekle</a>
+
+<!-- Oyun Listesi -->
+<table class="table table-bordered table-striped table-dark">
+    <thead class="bg-dark text-white">
+        <tr>
+            <th>ID</th>
+            <th>Oyun Adı</th>
+            <th>Kategori</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var oyun in Model)
+        {
+            <tr>
+                <td>@oyun.OyunID</td>
+                <td>@oyun.OyunAdi</td>
+                <td>@oyun.Kategori</td>
+                <td>
+                    <!-- Düzenle butonu -->
+                    <a class="btn btn-warning btn-sm"
+                       href="@Url.Action("OyunDuzenle", "Admin", new { id = oyun.OyunID })">
+                        Düzenle
+                    </a>
+
+                    <!-- Silme butonu (opsiyonel, admin için) -->
+                    <button class="btn btn-danger btn-sm delete-btn" data-oyunid="@oyun.OyunID">
+                        Sil
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+<style>
+    table {
+        color: white; /* Tüm tablo yazılarını beyaz yapar */
+    }
+
+        /* Alternatif olarak sadece tablo içindeki metinleri etkilesin istersen */
+        table th, table td {
+            color: white;
+        }
+    }
+</style>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).on("click", ".delete-btn", function () {
+        if (!confirm("Bu oyunu silmek istediğinizden emin misiniz?")) return;
+
+        var oyunId = $(this).data("oyunid");
+        var row = $(this).closest("tr");
+
+        $.ajax({
+            url: '@Url.Action("OyunSil", "Admin")',
+            type: 'POST',
+            data: { id: oyunId },
+            success: function () {
+                row.remove();
+                alert("Oyun başarıyla silindi!");
+            },
+            error: function () {
+                alert("Oyun silinirken bir hata oluştu!");
+            }
+        });
+    });
+</script>
+

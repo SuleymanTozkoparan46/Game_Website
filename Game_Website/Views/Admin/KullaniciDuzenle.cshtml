@@ -1,0 +1,103 @@
+﻿@model Game_Website.Models.Kullanici
+@{
+    ViewBag.Title = "Kullanıcı Düzenle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h2>Kullanıcı Düzenle</h2>
+
+    @using (Html.BeginForm("KullaniciDuzenle", "Admin", FormMethod.Post, new { id = "kullaniciForm" }))
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.HiddenFor(model => model.KullaniciID)
+
+        <!-- Kullanıcı Adı -->
+        <div class="form-group">
+            <label>Kullanıcı Adı</label>
+            <input type="text" name="KullaniciAdi" id="KullaniciAdi" class="form-control"
+                   value="@Model.KullaniciAdi" />
+            <small id="errorKullaniciAdi" class="text-danger" style="display:none;">Kullanıcı adı boş bırakılamaz!</small>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+            <label>E-posta</label>
+            <input type="email" name="Email" id="Email" class="form-control" value="@Model.Email" />
+            <small id="errorEmail" class="text-danger" style="display:none;">E-posta boş bırakılamaz!</small>
+        </div>
+
+        <!-- Şifre -->
+        <div class="form-group">
+            <label>Şifre</label>
+            <input  name="Sifre" id="Sifre" class="form-control" value="@Model.Sifre" />
+            <small id="errorSifre" class="text-danger" style="display:none;">Şifre boş bırakılamaz!</small>
+        </div>
+
+        <!-- Rol -->
+        <div class="form-group">
+            <label>Rol</label>
+            <select name="Rol" id="Rol" class="form-control">
+                <option value="">Seçiniz</option>
+                <option value="admin" @(Model.Rol == "admin" ? "selected" : "")>Admin</option>
+                <option value="kullanici" @(Model.Rol == "kullanici" ? "selected" : "")>Kullanıcı</option>
+            </select>
+            <small id="errorRol" class="text-danger" style="display:none;">Bir rol seçmelisiniz!</small>
+        </div>
+
+        <button type="submit" class="btn btn-success mt-3">Güncelle</button>
+    }
+</div>
+
+<script>
+    const form = document.getElementById("kullaniciForm");
+
+    form.addEventListener("submit", function (e) {
+        let valid = true;
+
+        // Kullanıcı Adı
+        const kullaniciAdi = document.getElementById("KullaniciAdi").value.trim();
+        if (kullaniciAdi === "") {
+            document.getElementById("errorKullaniciAdi").style.display = "block";
+            valid = false;
+        } else {
+            document.getElementById("errorKullaniciAdi").style.display = "none";
+        }
+
+        // Email
+        const email = document.getElementById("Email").value.trim();
+        if (email === "") {
+            document.getElementById("errorEmail").style.display = "block";
+            valid = false;
+        } else {
+            document.getElementById("errorEmail").style.display = "none";
+        }
+
+        // Şifre
+        const sifre = document.getElementById("Sifre").value.trim();
+        if (sifre === "") {
+            document.getElementById("errorSifre").style.display = "block";
+            valid = false;
+        } else {
+            document.getElementById("errorSifre").style.display = "none";
+        }
+
+        // Rol
+        const rol = document.getElementById("Rol").value;
+        if (rol === "") {
+            document.getElementById("errorRol").style.display = "block";
+            valid = false;
+        } else {
+            document.getElementById("errorRol").style.display = "none";
+        }
+
+        if (!valid) e.preventDefault();
+    });
+</script>
+
+<style>
+    .form-group label {
+        color: white;
+    }
+</style>

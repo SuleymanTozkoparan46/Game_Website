@@ -1,0 +1,154 @@
+﻿@{
+    ViewBag.Title = "Oyun Ekle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h2>Yeni Oyun Ekle</h2>
+
+    <form id="oyunForm" action="@Url.Action("OyunEkle", "Admin")" method="post" enctype="multipart/form-data">
+
+        <!-- Oyun Adı -->
+        <div class="form-group">
+            <label>Oyun Adı</label>
+            <input type="text" name="OyunAdi" id="OyunAdi" class="form-control" placeholder="Oyun Adı" />
+            <small id="errorOyunAdi" class="text-danger" style="display:none;">Oyun Adı boş bırakılamaz!</small>
+        </div>
+
+        <!-- Kategoriler -->
+        <div class="form-group">
+            <label><strong>Kategoriler</strong></label>
+            <div id="kategoriContainer" class="d-flex flex-wrap gap-3">
+                <label><input type="checkbox" name="Kategoriler" value="Aksiyon"> Aksiyon</label>
+                <label><input type="checkbox" name="Kategoriler" value="Çocuk"> Çocuk</label>
+                <label><input type="checkbox" name="Kategoriler" value="Dövüş"> Dövüş</label>
+                <label><input type="checkbox" name="Kategoriler" value="Korku"> Korku</label>
+                <label><input type="checkbox" name="Kategoriler" value="Macera"> Macera</label>
+                <label><input type="checkbox" name="Kategoriler" value="Simülasyon"> Simülasyon</label>
+                <label><input type="checkbox" name="Kategoriler" value="Spor"> Spor</label>
+                <label><input type="checkbox" name="Kategoriler" value="Strateji"> Strateji</label>
+                <label><input type="checkbox" name="Kategoriler" value="Savaş"> Savaş</label>
+                <label><input type="checkbox" name="Kategoriler" value="Yarış"> Yarış</label>
+                <label><input type="checkbox" name="Kategoriler" value="Fantezi"> Fantezi</label>
+                <label><input type="checkbox" name="Kategoriler" value="Hayatta Kalma"> Hayatta Kalma</label>
+            </div>
+            <small class="text-muted d-block mt-2">Maksimum 3 kategori seçebilirsiniz.</small>
+            <small id="errorKategori" class="text-danger" style="display:none;">En az bir kategori seçmelisiniz!</small>
+        </div>
+
+        <!-- Açıklama -->
+        <div class="form-group">
+            <label>Açıklama</label>
+            <textarea name="Aciklama" id="Aciklama" class="form-control" rows="4" placeholder="Açıklama"></textarea>
+            <small id="errorAciklama" class="text-danger" style="display:none;">Açıklama boş bırakılamaz!</small>
+        </div>
+
+        <!-- Resim ve Tip -->
+        <div class="form-group">
+            <label>Oyun Resmi Yükle</label>
+            <div class="d-flex gap-2">
+                <input type="file" name="Resim" id="Resim" class="form-control" accept="image/*" />
+                <select name="ResimTip" id="ResimTip" class="form-control" style="width:150px;">
+                    <option value="Kapak">Kapak</option>
+                    <option value="İçerik">İçerik</option>
+                </select>
+            </div>
+            <small id="errorResim" class="text-danger" style="display:none;">Oyun resmi yüklemelisiniz!</small>
+        </div>
+
+        <!-- Trailer Link -->
+        <div class="form-group">
+            <label>Trailer Link (Opsiyonel)</label>
+            <input type="url" name="TrailerLink" class="form-control" placeholder="Trailer Linki" />
+        </div>
+
+        <!-- Oyun Linki ve Tip -->
+        <div class="form-group">
+            <label>Oyun Linki (Opsiyonel)</label>
+            <div class="d-flex gap-2">
+                <input type="url" name="LinkURL" class="form-control" placeholder="İndirme Linki" />
+                <select name="LinkTip" class="form-control" style="width:150px;">
+                    <option value="">Website</option>
+                    <option value="Torrent">Torrent</option>
+                    <option value="Google Drive">Google Drive</option>
+                    <option value="Steam">Steam</option>
+                    <option value="Epic Games">Epic Games</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success mt-3">Kaydet</button>
+    </form>
+</div>
+
+<script>
+    const form = document.getElementById("oyunForm");
+    const checkboxes = document.querySelectorAll('input[name="Kategoriler"]');
+
+    // Maksimum 3 kategori kontrolü
+    checkboxes.forEach(box => {
+        box.addEventListener('change', () => {
+            const selected = document.querySelectorAll('input[name="Kategoriler"]:checked');
+            if (selected.length > 3) {
+                box.checked = false;
+                alert("En fazla 3 kategori seçebilirsiniz!");
+            }
+        });
+    });
+
+    form.addEventListener("submit", function (e) {
+        let valid = true;
+
+        // Oyun Adı kontrolü
+        const oyunAdi = document.getElementById("OyunAdi").value.trim();
+        const errorOyunAdi = document.getElementById("errorOyunAdi");
+        if (oyunAdi === "") {
+            errorOyunAdi.style.display = "block";
+            valid = false;
+        } else {
+            errorOyunAdi.style.display = "none";
+        }
+
+        // Açıklama kontrolü
+        const aciklama = document.getElementById("Aciklama").value.trim();
+        const errorAciklama = document.getElementById("errorAciklama");
+        if (aciklama === "") {
+            errorAciklama.style.display = "block";
+            valid = false;
+        } else {
+            errorAciklama.style.display = "none";
+        }
+
+        // Kategori kontrolü
+        const selectedKategori = document.querySelectorAll('input[name="Kategoriler"]:checked');
+        const errorKategori = document.getElementById("errorKategori");
+        if (selectedKategori.length === 0) {
+            errorKategori.style.display = "block";
+            valid = false;
+        } else {
+            errorKategori.style.display = "none";
+        }
+
+        // Resim kontrolü
+        const resim = document.getElementById("Resim").files.length;
+        const errorResim = document.getElementById("errorResim");
+        if (resim === 0) {
+            errorResim.style.display = "block";
+            valid = false;
+        } else {
+            errorResim.style.display = "none";
+        }
+
+        if (!valid) {
+            e.preventDefault(); // Form gönderimini durdur
+            return;
+        }
+        // Eğer tüm alanlar doluysa form gönderilecek
+    });
+</script>
+
+<style>
+    .form-group label {
+        color: white;
+    }
+</style>

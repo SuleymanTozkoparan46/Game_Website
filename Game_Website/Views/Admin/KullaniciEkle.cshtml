@@ -1,0 +1,104 @@
+﻿@{
+    ViewBag.Title = "Kullanıcı Ekle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h2>Yeni Kullanıcı Ekle</h2>
+
+    @using (Html.BeginForm("KullaniciEkle", "Admin", FormMethod.Post, new { enctype = "multipart/form-data", id = "kullaniciForm" }))
+    {
+        <!-- Kullanıcı Adı -->
+        <div class="form-group">
+            <label>Kullanıcı Adı</label>
+            <input type="text" name="KullaniciAdi" id="KullaniciAdi" class="form-control" placeholder="Kullanıcı Adı" />
+            <small id="errorKullaniciAdi" class="text-danger" style="display:none;">Kullanıcı adı boş bırakılamaz!</small>
+        </div>
+
+        <!-- E-posta -->
+        <div class="form-group">
+            <label>E-posta</label>
+            <input type="email" name="Email" id="Email" class="form-control" placeholder="E-posta adresi" />
+            <small id="errorEmail" class="text-danger" style="display:none;">Geçerli bir e-posta adresi giriniz!</small>
+        </div>
+
+        <!-- Şifre -->
+        <div class="form-group">
+            <label>Şifre</label>
+            <input type="password" name="Sifre" id="Sifre" class="form-control" placeholder="Şifre" />
+            <small id="errorSifre" class="text-danger" style="display:none;">Şifre boş bırakılamaz!</small>
+        </div>
+
+        <!-- Rol -->
+        <div class="form-group">
+            <label>Rol</label>
+            <select name="Rol" id="Rol" class="form-control">
+                <option value="">Seçiniz</option>
+                <option value="admin">Admin</option>
+                <option value="kullanici">Kullanıcı</option>
+            </select>
+            <small id="errorRol" class="text-danger" style="display:none;">Bir rol seçmelisiniz!</small>
+        </div>
+
+        <button type="submit" class="btn btn-success mt-3">Kaydet</button>
+    }
+</div>
+
+<script type="text/javascript">
+    (function () {
+        const form = document.getElementById("kullaniciForm");
+        form.addEventListener("submit", function (e) {
+            let valid = true;
+
+            // Kullanıcı Adı
+            const kullaniciAdi = document.getElementById("KullaniciAdi").value.trim();
+            const errorKullaniciAdi = document.getElementById("errorKullaniciAdi");
+            if (kullaniciAdi === "") {
+                errorKullaniciAdi.style.display = "block";
+                valid = false;
+            } else {
+                errorKullaniciAdi.style.display = "none";
+            }
+
+            // Email - sadece boş mu dolu mu kontrolü
+            const email = document.getElementById("Email").value.trim();
+            const errorEmail = document.getElementById("errorEmail");
+            if (email === "") {
+                errorEmail.style.display = "block";
+                valid = false;
+            } else {
+                errorEmail.style.display = "none";
+            }
+
+            // Şifre
+            const sifre = document.getElementById("Sifre").value.trim();
+            const errorSifre = document.getElementById("errorSifre");
+            if (sifre === "") {
+                errorSifre.style.display = "block";
+                valid = false;
+            } else {
+                errorSifre.style.display = "none";
+            }
+
+            // Rol
+            const rol = document.getElementById("Rol").value;
+            const errorRol = document.getElementById("errorRol");
+            if (rol === "") {
+                errorRol.style.display = "block";
+                valid = false;
+            } else {
+                errorRol.style.display = "none";
+            }
+
+            if (!valid) e.preventDefault();
+        });
+    })();
+</script>
+
+
+
+<style>
+    .form-group label {
+        color: white;
+    }
+</style>

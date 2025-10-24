@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <title>@ViewBag.Title - Cyborg Gaming</title>
+
+    <!-- CSS Dosyaları -->
+    <link href="~/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/css/fontawesome.css" />
+    <link rel="stylesheet" href="~/assets/css/templatemo-cyborg-gaming.css" />
+    <link rel="stylesheet" href="~/assets/css/owl.css" />
+    <link rel="stylesheet" href="~/assets/css/animate.css" />
+    <link rel="stylesheet" href="https://unpkg.com/swiper@7/swiper-bundle.min.css" />
+</head>
+
+<body>
+    <!-- Preloader -->
+    <div id="js-preloader" class="js-preloader">
+        <div class="preloader-inner">
+            <span class="dot"></span>
+            <div class="dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    @{
+        // Varsayılan olarak arama çubuğu açık
+        var showSearch = ViewBag.ShowSearch ?? true;
+    }
+
+    <header class="header-area header-sticky">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <nav class="main-nav">
+                        <a href="~/Home/Index" class="logo">
+                            <img src="~/assets/images/logo.png" alt="Cyborg Gaming Logo" />
+                        </a>
+
+                        @if (showSearch)
+                        {
+                            <div class="search-input">
+                                <form id="search" action="#" method="get">
+                                    <button id="searchbtn" type="submit">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <input type="text" placeholder="Type Game" name="searchKeyword" />
+                                </form>
+                            </div>
+
+                        }
+
+                    <ul class="nav">
+                        <li><a href="~/Home/Index" class="active">Ana Sayfa</a></li>
+
+                        @if (Session["Rol"] != null && Session["Rol"].ToString() == "admin")
+                        {
+                            <li><a href="@Url.Action("Index", "Admin")" class="text-warning">Admin Paneli</a></li>
+                        }
+
+
+                        <!-- Oyunlar Dropdown -->
+
+                        <li class="dropdown">
+                            <a href="#">Oyunlar <i class="fa fa-angle-down"></i></a>
+                            <ul class="dropdown-menu">
+
+                                <li><a href="@Url.Action("Index", "Home")">Tüm Oyunlar</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Aksiyon" })">Aksiyon</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Çocuk" })">Çocuk</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Dövüş" })">Dövüş</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Korku" })">Korku</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Macera" })">Macera</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Simülasyon" })">Simülasyon</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Spor" })">Spor</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Strateji" })">Strateji</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Savaş" })">Savaş</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Yarış" })">Yarış</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Fantezi" })">Fantezi</a></li>
+                                <li><a href="@Url.Action("Oyun_Turleri", "Home", new { kategori = "Hayatta Kalma" })">Hayatta Kalma</a></li>
+
+                            </ul>
+                        </li>
+
+
+
+                        <li><a href="~/Home/Favoriler">Favori Oyunlarım</a></li>
+                        <li class="dropdown">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+                                @if (Session["KullaniciAdi"] != null)
+                                {
+                                    @Session["KullaniciAdi"]
+                                }
+                                else
+                                {
+                                    @:Profil
+                                }
+                                <i class="fa fa-angle-down"></i>
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                @if (Session["KullaniciAdi"] != null)
+                                {
+                                    <li><a href="@Url.Action("Logout", "Account")">Çıkış Yap</a></li>
+                                }
+                                else
+                                {
+                                    <li><a href="@Url.Action("Login", "Account")">Giriş Yap</a></li>
+                                    <li><a href="@Url.Action("Register", "Account")">Kayıt Ol</a></li>
+                                }
+                            </ul>
+                        </li>
+
+                    </ul>
+
+
+                        <a class='menu-trigger'>
+                            <span>Menu</span>
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- Ana İçerik -->
+    <div class="container mt-5 pt-5">
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-5 text-center text-light">
+        <p>Copyright © 2025 Cyborg Gaming Company. All rights reserved.</p>
+    </footer>
+
+    <!-- JS Dosyaları -->
+    <script src="~/vendor/jquery/jquery.min.js"></script>
+    <script src="~/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/assets/js/isotope.min.js"></script>
+    <script src="~/assets/js/owl-carousel.js"></script>
+    <script src="~/assets/js/tabs.js"></script>
+    <script src="~/assets/js/popup.js"></script>
+    <script src="~/assets/js/custom.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</body>
+</html>
+
+<style>
+
+
+    /* Sticky header için sabit renk */
+    .header-area.header-sticky {
+        background-color: #1f2021 !important; /* İstediğin header rengi */
+        color: #fff !important; /* Yazı rengini beyaz yap */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3); /* Hafif gölge isteğe bağlı */
+    }
+
+    /* Form ve container */
+    .search-input {
+        position: relative;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    /* Form stili */
+    #search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        border-radius: 10px;
+        background-color: hotpink;
+        padding: 5px;
+    }
+
+    /* Buton (büyüteç) stili */
+    #searchbtn {
+        border: none;
+        background: none;
+        cursor: pointer;
+        padding: 5px 10px;
+        z-index: 2;
+        transition: all 0.3s ease;
+    }
+
+        #searchbtn i {
+            font-size: 18px;
+            color: #333;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+
+    /* Input başlangıçta gizli ve kapalı */
+    #search input {
+        width: 0;
+        opacity: 0;
+        padding: 5px 10px;
+        border-radius: 10px;
+        border: none;
+        outline: none;
+        background-color: #333;
+        color: hotpink;
+        transition: all 0.4s ease;
+        position: absolute;
+        right: 48px; /* Büyüteç ikonundan sola doğru açılacak */
+    }
+
+        /* Mouse ile hover yapıldığında açılacak */
+        #search:hover input,
+        #search input:focus {
+            width: 125px; /* Açılacak genişlik */
+            opacity: 1;
+        }
+
+    /* Büyüteç ikonunun hover efekti */
+    #search:hover #searchbtn i {
+        color: #fff;
+        transform: scale(1.2);
+    }
+
+
+    /* 🔹 Menü taşmasını engelleme */
+    nav.main-nav {
+        overflow: visible !important;
+    }
+
+    /* 🔹 Dropdown ana yapısı */
+    .nav .dropdown {
+        position: relative;
+    }
+
+    /* 🔹 Dropdown menü kutusu */
+    .nav .dropdown-menu {
+        display: none;
+        position: absolute;
+        background-color: #1f2122;
+        top: 100%;
+        left: 0;
+        min-width: 180px;
+        z-index: 9999;
+        border-radius: 8px;
+        padding: 8px 0;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+        /* 🔹 Alt menüdeki her eleman */
+        .nav .dropdown-menu li {
+            display: block;
+        }
+
+    /* 🔹 Dropdown linkleri (oyun türleri) */
+    .header-area .main-nav .nav .dropdown-menu li a {
+        background-color: #27292a;
+        padding: 8px 10px 8px 20px;
+        border-radius: 23px;
+        color: #aaa;
+        margin: 5px 10px;
+        display: block;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+        /* 🔹 Hover efekti (üzerine gelince beyaz olur) */
+        .header-area .main-nav .nav .dropdown-menu li a:hover {
+            color: #fff;
+            background-color: #1f2021;
+        }
+
+    /* 🔹 Hover olunca dropdown menü açılır */
+    .nav .dropdown:hover .dropdown-menu {
+        display: block;
+    }
+
+    /* 🔹 Menü başlığındaki küçük ok simgesi */
+    .nav .dropdown > a i {
+        margin-left: 6px;
+        font-size: 12px;
+    }
+
+    /* Scroll sonrası header kaybolmasın */
+    .header-area.header-sticky {
+        position: fixed !important;
+        top: 0 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transition: none !important;
+    }
+
+
+
+    <style >
+    /* Item div’lerinin aynı boyutta olması için */
+    .most-popular .item {
+        width: 100%; /* kolon genişliğine göre */
+        height: 300px; /* tüm item’lar aynı yükseklik */
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between; /* içerik düzenlemesi */
+        overflow: hidden; /* taşan içerik gizlensin */
+    }
+
+    /* Resim boyutu için */
+    .most-popular .item img {
+        width: 100%;
+        height: 200px; /* resim yüksekliği sabit */
+        object-fit: cover; /* resim alanı doldursun ama oranı bozulmasın */
+    }
+
+    .favorite-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: transparent;
+        border: none border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+    }
+
+        .favorite-btn i {
+            font-size: 20px; /* İç yıldız boyutu */
+            color: gold;
+        }
+</style>
+
+
+<script>
+
+    $(document).ready(function () {
+        $("#search").submit(function (e) {
+            e.preventDefault();
+
+            var keyword = $(this).find("input[name='searchKeyword']").val();
+            if (keyword.trim() === "") return;
+
+            $.ajax({
+                url: '/Home/Search',
+                type: 'GET',
+                data: { searchKeyword: keyword },
+                success: function (result) {
+                    // Tüm içerik alanını temizle ve yeni sonucu ekle
+                    $(".page-content").html(result);
+
+                    // Sayfayı yukarı kaydır
+                    $('html, body').animate({ scrollTop: $(".page-content").offset().top - 100 }, 500);
+                },
+                error: function () {
+                    alert("Arama sırasında bir hata oluştu.");
+                }
+            });
+        });
+    });
+
+</script>
+
+
+

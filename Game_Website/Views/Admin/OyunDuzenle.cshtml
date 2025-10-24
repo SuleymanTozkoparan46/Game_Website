@@ -1,0 +1,195 @@
+﻿@model Game_Website.Models.Oyun
+
+@{
+    ViewBag.Title = "Oyun Düzenle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string[] seciliKategoriler = (ViewBag.SeciliKategoriler as string[]) ?? new string[] { };
+}
+
+<div class="container mt-5">
+    <h2>Oyun Düzenle</h2>
+
+    <form id="oyunForm" action="@Url.Action("OyunDüzenle", "Admin")" method="post" enctype="multipart/form-data">
+        @Html.HiddenFor(m => m.OyunID)
+
+        <!-- Oyun Adı -->
+        <div class="form-group">
+            <label>Oyun Adı</label>
+            <input type="text" name="OyunAdi" id="OyunAdi" value="@Model.OyunAdi" class="form-control" />
+            <small id="errorOyunAdi" class="text-danger" style="display:none;">Oyun Adı boş bırakılamaz!</small>
+        </div>
+
+        <!-- Kategoriler -->
+        <div class="form-group">
+            <label><strong>Kategoriler</strong></label>
+            <div id="kategoriContainer" class="d-flex flex-wrap gap-3">
+                @{
+                    string[] kategoriler = {
+                        "Aksiyon","Çocuk","Dövüş","Korku","Macera","Simülasyon",
+                        "Spor","Strateji","Savaş","Yarış","Fantezi","Hayatta Kalma"
+                    };
+                    foreach (var kategori in kategoriler)
+                    {
+                        bool secili = seciliKategoriler.Contains(kategori);
+                        <label>
+                            <input type="checkbox" name="Kategoriler" value="@kategori" @(secili ? "checked" : "") /> @kategori
+                        </label>
+                    }
+                }
+            </div>
+            <small class="text-muted d-block mt-2">Maksimum 3 kategori seçebilirsiniz.</small>
+            <small id="errorKategori" class="text-danger" style="display:none;">En az bir kategori seçmelisiniz!</small>
+        </div>
+
+        <!-- Açıklama -->
+        <div class="form-group">
+            <label>Açıklama</label>
+            <textarea name="Aciklama" id="Aciklama" class="form-control" rows="4">@Model.Aciklama</textarea>
+            <small id="errorAciklama" class="text-danger" style="display:none;">Açıklama boş bırakılamaz!</small>
+        </div>
+
+        <!-- Trailer Link -->
+        <div class="form-group">
+            <label>Trailer Link (Opsiyonel)</label>
+            <input type="url" name="TrailerLink" class="form-control" value="@Model.TrailerLink" />
+        </div>
+
+        <!-- Resim ve Tip (opsiyonel) -->
+        <div class="form-group">
+            <label>Oyun Resmi Güncelle (Opsiyonel)</label>
+            <div class="d-flex gap-2">
+                <input type="file" name="Resim" id="Resim" class="form-control" accept="image/*" />
+                <select name="ResimTip" id="ResimTip" class="form-control" style="width:150px;">
+                    <option value="Kapak" @(ViewBag.ResimTip == "Kapak" ? "selected" : "")>Kapak</option>
+                    <option value="İçerik" @(ViewBag.ResimTip == "İçerik" ? "selected" : "")>İçerik</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Oyun Linki ve Tip -->
+        <div class="form-group">
+            <label>Oyun Linki (Opsiyonel)</label>
+            <div class="d-flex gap-2">
+                <input type="url" name="LinkURL" class="form-control" value="@ViewBag.LinkURL" />
+                <select name="LinkTip" class="form-control" style="width:150px;">
+                    <option value="Website" @(ViewBag.LinkTip == "Website" ? "selected" : "")>Website</option>
+                    <option value="Torrent" @(ViewBag.LinkTip == "Torrent" ? "selected" : "")>Torrent</option>
+                    <option value="Google Drive" @(ViewBag.LinkTip == "Google Drive" ? "selected" : "")>Google Drive</option>
+                    <option value="Steam" @(ViewBag.LinkTip == "Steam" ? "selected" : "")>Steam</option>
+                    <option value="Epic Games" @(ViewBag.LinkTip == "Epic Games" ? "selected" : "")>Epic Games</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">Güncelle</button>
+    </form>
+
+    <!-- Yorumlar Bölümü -->
+    <div class="comments" style="margin-top:40px; text-align:left;">
+        <h4>Yorumlar</h4>
+
+        @if (Model.Yorumlar != null && Model.Yorumlar.Any())
+        {
+            <ul style="list-style:none; padding:0;">
+                @foreach (var yorum in Model.Yorumlar)
+                {
+                    <li style="margin-bottom:15px; background:#f7f7f7; padding:10px; border-radius:8px;
+                           word-wrap: break-word;
+                           overflow-wrap: break-word;
+                           word-break: break-word;">
+
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <strong>@yorum.Kullanici.KullaniciAdi</strong>
+                                @if (yorum.Kullanici.Rol == "admin")
+                                {
+                                    <span style="color:white; background:red; padding:2px 6px; border-radius:4px; font-size:0.8em; margin-left:5px;">
+                                        Admin
+                                    </span>
+                                }
+                                <br />
+                                @yorum.Icerik
+                                <br />
+                                <small style="color:#888;">@yorum.Tarih.ToString("dd.MM.yyyy HH:mm")</small>
+                            </div>
+
+                            <!-- Sil Butonu -->
+                            <form action="@Url.Action("YorumSil", "Admin")" method="post" style="margin:0;">
+                                <input type="hidden" name="yorumID" value="@yorum.YorumID" />
+                                <input type="hidden" name="oyunID" value="@Model.OyunID" />
+                                <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                            </form>
+                        </div>
+
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p>Henüz yorum yapılmamış.</p>
+        }
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("oyunForm");
+    const checkboxes = document.querySelectorAll('input[name="Kategoriler"]');
+
+    // Maksimum 3 kategori kontrolü
+    checkboxes.forEach(box => {
+        box.addEventListener('change', () => {
+            const selected = document.querySelectorAll('input[name="Kategoriler"]:checked');
+            if (selected.length > 3) {
+                box.checked = false;
+                alert("En fazla 3 kategori seçebilirsiniz!");
+            }
+        });
+    });
+
+    form.addEventListener("submit", function (e) {
+        let valid = true;
+
+        // Oyun Adı kontrolü
+        const oyunAdi = document.getElementById("OyunAdi").value.trim();
+        const errorOyunAdi = document.getElementById("errorOyunAdi");
+        if (oyunAdi === "") {
+            errorOyunAdi.style.display = "block";
+            valid = false;
+        } else {
+            errorOyunAdi.style.display = "none";
+        }
+
+        // Açıklama kontrolü
+        const aciklama = document.getElementById("Aciklama").value.trim();
+        const errorAciklama = document.getElementById("errorAciklama");
+        if (aciklama === "") {
+            errorAciklama.style.display = "block";
+            valid = false;
+        } else {
+            errorAciklama.style.display = "none";
+        }
+
+        // Kategori kontrolü
+        const selectedKategori = document.querySelectorAll('input[name="Kategoriler"]:checked');
+        const errorKategori = document.getElementById("errorKategori");
+        if (selectedKategori.length === 0) {
+            errorKategori.style.display = "block";
+            valid = false;
+        } else {
+            errorKategori.style.display = "none";
+        }
+
+        if (!valid) {
+            e.preventDefault(); // Form gönderimini durdur
+            return;
+        }
+        // Form gönderilecek, resim isteğe bağlı
+    });
+</script>
+
+<style>
+    .form-group label {
+        color: white;
+    }
+</style>

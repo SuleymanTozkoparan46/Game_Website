@@ -1,0 +1,86 @@
+﻿@model List<Game_Website.Models.Kullanici>
+
+@{
+    ViewBag.Title = "Kullanıcılar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Kullanıcılar</h2>
+
+<a class="btn btn-info mb-3" href="@Url.Action("Index", "Admin")">Admin Paneline Dön</a>
+
+<a class="btn btn-primary mb-3" href="@Url.Action("KullaniciEkle", "Admin")">Yeni Kullanıcı Ekle</a>
+
+
+<!-- Kullanıcı Listesi -->
+<table class="table table-bordered table-striped table-dark">
+    <thead class="bg-dark text-white">
+        <tr>
+            <th>ID</th>
+            <th>Kullanıcı Adı</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var kullanici in Model)
+        {
+            <tr>
+                <td>@kullanici.KullaniciID</td>
+                <td>@kullanici.KullaniciAdi</td>
+                <td>@kullanici.Email</td>
+                <td>@kullanici.Rol</td>
+                <td>
+                    <a class="btn btn-warning btn-sm"
+                       href="@Url.Action("KullaniciDuzenle", "Admin", new { id = kullanici.KullaniciID })">
+                        Düzenle
+                    </a>
+                    <!-- Kullanıcı Sil -->
+                    <button class="btn btn-danger btn-sm delete-user" data-userid="@kullanici.KullaniciID">
+                        Sil
+                    </button>
+
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<style>
+    table {
+        color: white;
+    }
+
+        table th, table td {
+            color: white;
+        }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).on("click", ".delete-user", function () {
+        if (!confirm("Bu kullanıcıyı silmek istediğinizden emin misiniz?")) return;
+
+        var userId = $(this).data("userid");
+        var row = $(this).closest("tr");
+
+        $.ajax({
+            url: '@Url.Action("KullaniciSil", "Admin")',
+            type: 'POST',
+            data: { id: userId },
+            success: function () {
+                row.remove();
+                alert("Kullanıcı başarıyla silindi!");
+            },
+            error: function () {
+                alert("Kullanıcı silinirken bir hata oluştu!");
+            }
+        });
+    });
+
+
+
+
+
+</script>

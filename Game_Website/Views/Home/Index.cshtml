@@ -1,0 +1,218 @@
+﻿@model List<Game_Website.Models.Oyun>
+
+@{
+    ViewBag.Title = "Ana Sayfa";
+}
+
+
+<div class="page-content">
+
+    <!-- ***** Banner Start ***** -->
+    <div class="main-banner">
+        <div class="row">
+            <div class="col-lg-7">
+                <div class="header-text">
+                    <h6>Welcome To Cyborg</h6>
+                    <h4><em>Browse</em> Our Popular Games Here</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ***** Banner End ***** -->
+    <!-- ***** Most Popular Start ***** -->
+    <div class="most-popular">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="heading-section">
+                    <h4><em>Most Popular</em> Right Now</h4>
+                </div>
+
+                <div id="oyunListesi" class="row">
+                    @foreach (var game in Model)
+                    {
+                        var kullaniciId = Session["KullaniciID"];
+                        bool isFavorite = false;
+
+                        if (kullaniciId != null)
+                        {
+                            isFavorite = game.Favoriler.Any(f => f.KullaniciID == (int)kullaniciId);
+                        }
+
+                        <div class="col-lg-3 col-sm-6">
+                            <div class="item" style="  box-shadow: 8px 8px 15px rgba(0, 0, 0, 0.3); height: 350px; display: flex; flex-direction: column; justify-content: flex-start; position: relative; padding-top: 40px;">
+
+                                @{
+                                    var resim = game.Resimler.FirstOrDefault()?.Resim;
+                                    string base64 = resim != null
+                                        ? "data:image/png;base64," + Convert.ToBase64String(resim)
+                                        : "/Images/default.png";
+                                }
+
+                                <!-- Favori Butonu -->
+                                <button class="favorite-btn" data-oyunid="@game.OyunID" style=" border-radius:20px;outline-color:purple; position: absolute; top: 5px; right: 5px; z-index: 1; ">
+                                    <i class="fa @(isFavorite ? "fa-solid fa-star" : "fa-regular fa-star")"></i>
+                                </button>
+
+                                @if (Session["Rol"] != null && Session["Rol"].ToString() == "admin")
+                                {
+                                    <button class="delete-btn btn btn-danger btn-sm" style="position: absolute; top: 5px; right: 50px; z-index: 1; " data-oyunid="@game.OyunID">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                    <a href="@Url.Action("OyunDuzenle", "Admin", new { id = game.OyunID })">
+                                        <button class="i-btn btn btn-info btn-sm"
+                                                style="position: absolute; top: 5px; right: 85px; z-index: 1;">
+                                            <i class="fa fa-pen"></i>
+                                        </button>
+                                    </a>
+
+                                }
+
+
+                                <!-- Oyun Görseli -->
+                                <a href="@Url.Action("Details", "Game", new { id = game.OyunID })" style="text-decoration:none; color:inherit;">
+                                    <img src="@base64" alt="@game.OyunAdi" style="width:100%; height:200px; object-fit:cover;" />
+                                    <h4 style="margin-top: 10px;">@game.OyunAdi<br><span>@game.Kategori</span></h4>
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+
+
+
+                <!-- Sayfalama -->
+                @{
+                    int currentPage = ViewBag.CurrentPage;
+                    int totalPages = ViewBag.TotalPages;
+                    int range = 2; // aktif sayfanın sağında ve solunda kaç sayfa gösterilecek
+                }
+
+                <div class="pagination-wrapper" style="display: flex; justify-content: center; overflow-x:auto; padding:10px 0;">
+                    <ul class="pagination" style="display: flex; margin:0; white-space: nowrap;">
+                        <!-- Önceki / sayfalar / Sonraki -->
+                        <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index","Home", new { page = currentPage - 1 })">&laquo;</a>
+                        </li>
+
+                        @if (currentPage > range + 1)
+                        {
+                            <li class="page-item"><a class="page-link" href="@Url.Action("Index","Home", new { page = 1 })">1</a></li>
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        }
+
+                        @for (int i = Math.Max(1, currentPage - range); i <= Math.Min(totalPages, currentPage + range); i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                <a class="page-link" href="@Url.Action("Index","Home", new { page = i })">@i</a>
+                            </li>
+                        }
+
+                        @if (currentPage < totalPages - range)
+                        {
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                            <li class="page-item"><a class="page-link" href="@Url.Action("Index","Home", new { page = totalPages })">@totalPages</a></li>
+                        }
+
+                        <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("Index","Home", new { page = currentPage + 1 })">&raquo;</a>
+                        </li>
+                    </ul>
+                </div>
+
+
+
+
+            </div>
+        </div>
+    </div>
+    <!-- ***** Most Popular End ***** -->
+
+</div>
+
+
+
+<style>
+
+    .pagination-container {
+        overflow-x: auto;
+        white-space: nowrap;
+        display: flex;
+        justify-content: center; /* Ortalar */
+        padding: 10px 0;
+    }
+
+    .pagination {
+        display: inline-flex;
+        margin: 0 auto;
+    }
+
+    .item {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+    }
+
+        .item:hover {
+            transform: scale(1.1);
+            
+            box-shadow: 10px 10px 25px rgba(0,0,0,0.3);
+        }
+       
+
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).on("click", ".favorite-btn", function (e) {
+    e.preventDefault();
+    var button = $(this);
+    var oyunId = button.data("oyunid");
+
+    $.ajax({
+        url: '@Url.Action("ToggleFavorite", "Game")',
+        type: 'POST',
+        data: { oyunId: oyunId },
+        success: function (response) {
+            if (response.success) {
+                if (response.isFavorite) {
+                    button.find("i").removeClass("fa-regular").addClass("fa-solid");
+                } else {
+                    button.find("i").removeClass("fa-solid").addClass("fa-regular");
+                }
+            } else {
+                alert(response.message);
+                if (response.redirect) {
+                    window.location.href = response.redirect;
+                }
+            }
+        },
+        error: function () {
+            alert("Bir hata oluştu, lütfen tekrar deneyin.");
+        }
+    });
+});
+
+$(document).on("click", ".delete-btn", function (e) {
+    e.preventDefault();
+    if (!confirm("Bu oyunu silmek istediğinize emin misiniz?")) return;
+
+    var button = $(this);
+    var oyunId = button.data("oyunid");
+
+    $.ajax({
+        url: '@Url.Action("OyunSil", "Admin")',
+        type: 'POST',
+        data: { id: oyunId },
+        success: function () {
+            // Silinen oyunu UI'dan kaldır
+            button.closest(".col-lg-3").remove();
+        },
+        error: function () {
+            alert("Oyun silinirken bir hata oluştu.");
+        }
+    });
+});
+
+
+</script>
+
